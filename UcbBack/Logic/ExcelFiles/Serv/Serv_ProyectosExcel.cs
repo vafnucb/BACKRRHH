@@ -217,6 +217,19 @@ namespace UcbBack.Logic.ExcelFiles.Serv
                     if (IT != 0) { res = false; paintXY(14, i, XLColor.Red, "Con Factura: el IT debe ser 0"); }
                     if (IUEExterior != 0) { res = false; paintXY(15, i, XLColor.Red, "Con Factura: el IUEExterior debe ser 0"); }
                 }
+                // Cuenta Asignada según tipo de docente: _EXT solo para extranjeros
+                string cuenta = wb.Worksheet(sheet).Cell(i, 11).Value.ToString().Trim().ToUpper();
+                bool esCuentaExt = cuenta.EndsWith("_EXT");
+                if (process.TipoDocente == "EXT" && !esCuentaExt)
+                {
+                    res = false;
+                    paintXY(11, i, XLColor.Red, "Extranjero: este tipo de proyecto no tiene cuenta para extranjeros (solo CC_EC_EXT o CC_POST_EXT). Se recibió: " + cuenta);
+                }
+                else if (process.TipoDocente != "EXT" && esCuentaExt)
+                {
+                    res = false;
+                    paintXY(11, i, XLColor.Red, "La cuenta " + cuenta + " es solo para docentes extranjeros.");
+                }
             }
             valid = valid && res;
             if (!res)
