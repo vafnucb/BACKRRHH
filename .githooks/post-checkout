@@ -1,0 +1,5 @@
+#!/bin/sh
+# $3 = 1 on branch checkout (0 on single-file checkout). Switch config to match the branch.
+[ "$3" = "1" ] || exit 0
+sh "$(git rev-parse --show-toplevel)/.githooks/config-mode.sh" auto
+exit 0

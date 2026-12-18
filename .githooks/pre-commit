@@ -1,0 +1,23 @@
+#!/bin/sh
+# Never commit the environment-specific config files: unstage them if they slipped in.
+# To intentionally change the committed (PROD) version: config-mode.sh unlock, then
+#   ALLOW_CONFIG_COMMIT=1 git commit ...   and afterwards config-mode.sh lock
+[ "$ALLOW_CONFIG_COMMIT" = "1" ] && exit 0
+
+FILES="UcbBack/Web.config UcbBack/App_Start/WebApiConfig.cs UcbBack/Controllers/OptionsController.cs UcbBack/bin/UcbBack.dll.config"
+staged=$(git diff --cached --name-only -- $FILES)
+[ -z "$staged" ] && exit 0
+
+if git rev-parse -q --verify HEAD >/dev/null; then
+    git reset -q HEAD -- $staged
+else
+    git rm -q --cached -- $staged
+fi
+echo "[config] Left out of this commit (environment config, never committed):"
+echo "$staged" | sed 's/^/  - /'
+
+if git diff --cached --quiet; then
+    echo "[config] Nothing else to commit. Commit aborted."
+    exit 1
+fi
+exit 0

@@ -1,0 +1,4 @@
+#!/bin/sh
+# After a pull/merge, make sure the config still matches the current branch.
+sh "$(git rev-parse --show-toplevel)/.githooks/config-mode.sh" auto
+exit 0
