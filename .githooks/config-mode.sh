@@ -25,6 +25,8 @@ apply_dev() {
     cp "$DEVDIR/OptionsController.cs" "$OPTIONS"
     # Remove only the Allow-* headers; keep Expose-Headers and any local-only tweaks.
     sed -i -E "/$ALLOW_RE/d" "$WEBCONFIG"
+    # Let Web API answer CORS preflight (OPTIONS) instead of IIS.
+    sed -i 's|<!--remove name="OPTIONSVerbHandler" /-->|<remove name="OPTIONSVerbHandler" />|' "$WEBCONFIG"
     lock
     echo "[config] DEV config applied (CORS handled by WebApiConfig.cs)"
 }
@@ -32,6 +34,7 @@ apply_dev() {
 apply_prod() {
     git show "HEAD:$WEBAPI" > "$WEBAPI"
     git show "HEAD:$OPTIONS" > "$OPTIONS"
+    sed -i 's|<remove name="OPTIONSVerbHandler" />|<!--remove name="OPTIONSVerbHandler" /-->|' "$WEBCONFIG"
     if ! grep -qE "$ALLOW_RE" "$WEBCONFIG"; then
         # Re-insert the committed Allow-* lines just before Expose-Headers (keeps local tweaks).
         tmp=$(mktemp)
