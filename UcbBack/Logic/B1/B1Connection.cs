@@ -134,7 +134,7 @@ namespace UcbBack.Logic.B1
             company = new Company();
 
 
-            company.Server = ConfigurationManager.AppSettings["B1Server"];
+            company.Server = ConfigurationManager.AppSettings["B1DIServer"] ?? ConfigurationManager.AppSettings["B1Server"]; // B1DIServer: SLD name for SAP 10 (e.g. NDB@HOST:30013)
             company.CompanyDB = ConfigurationManager.AppSettings["B1CompanyDB"];
             company.DbServerType = BoDataServerTypes.dst_HANADB;
             company.DbUserName = ConfigurationManager.AppSettings["B1DbUserName"];
