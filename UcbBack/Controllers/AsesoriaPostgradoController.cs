@@ -417,7 +417,7 @@ namespace UcbBack.Controllers
         {
             //Hacer un union con los docentes que no sean indepedientes, es decir que sean de civil nomas, por su jobTitle
             var activeDocentes = _context.Database.SqlQuery<AsesoriaTeachers>("(select lc.\"CUNI\", fn.\"FullName\",lc.\"StartDate\", lc.\"EndDate\", lc.\"BranchesId\", " +
-                                                                              "true as \"TipoPago\", pe.\"Categoria\", lc.\"Branches\" \"Regional\"" +
+                                                                              "'1' as \"TipoPago\", pe.\"Categoria\", lc.\"Branches\" \"Regional\"" +
                                                                               "\r\nfrom " + CustomSchema.Schema + ".\"LASTCONTRACTS\" lc " +
                                                                               "\r\ninner join " + CustomSchema.Schema + ".\"FullName\" fn \r\non fn.\"CUNI\"=lc.\"CUNI\" " +
                                                                               "\r\ninner join " + CustomSchema.Schema + ".\"People\" pe \r\non pe.\"CUNI\"=lc.\"CUNI\" " +
@@ -426,7 +426,7 @@ namespace UcbBack.Controllers
                                                                               "\r\nUNION ALL " +
                                                                               "\r\n(select cv.\"SAPId\" as" +
                                                                               " \"CUNI\",ocrd.\"CardName\" \"FullName\",\r\n null as \"StartDate\", null as \"EndDate\", br.\"Id\" as" +
-                                                                              " \"BranchesId\", \r\nfalse as \"TipoPago\", cv.\"Categoria\", br.\"Abr\" \"Regional\" " +
+                                                                              " \"BranchesId\", \r\n'0' as \"TipoPago\", cv.\"Categoria\", br.\"Abr\" \"Regional\" " +
                                                                               "\r\nfrom " + CustomSchema.Schema + ".\"Civil\" cv " +
                                                                               "\r\ninner join  " + ConfigurationManager.AppSettings["B1CompanyDB"] + ".OCRD ocrd on cv.\"SAPId\" = ocrd.\"CardCode\" " +
                                                                               "\r\ninner join " + CustomSchema.Schema + ".\"Branches\" br on cv.\"BranchesId\"=br.\"Id\"" +
@@ -446,7 +446,7 @@ namespace UcbBack.Controllers
         {
             //Hacer un union con los docentes que no sean indepedientes, es decir que sean de civil nomas, por su jobTitle
             var activeDocentes = _context.Database.SqlQuery<AsesoriaTeachers>("(select lc.\"CUNI\", fn.\"FullName\",lc.\"StartDate\", lc.\"EndDate\", lc.\"BranchesId\", " +
-                                                                              "true as \"TipoPago\", pe.\"Categoria\", lc.\"Branches\" \"Regional\"" +
+                                                                              "'1' as \"TipoPago\", pe.\"Categoria\", lc.\"Branches\" \"Regional\"" +
                                                                               "\r\nfrom " + CustomSchema.Schema + ".\"LASTCONTRACTS\" lc " +
                                                                               "\r\ninner join " + CustomSchema.Schema + ".\"FullName\" fn \r\non fn.\"CUNI\"=lc.\"CUNI\" " +
                                                                               "\r\ninner join " + CustomSchema.Schema + ".\"People\" pe \r\non pe.\"CUNI\"=lc.\"CUNI\" " +
@@ -455,7 +455,7 @@ namespace UcbBack.Controllers
                                                                               "\r\nUNION ALL " +
                                                                               "\r\n(select cv.\"SAPId\" as" +
                                                                               " \"CUNI\",ocrd.\"CardName\" \"FullName\",\r\n null as \"StartDate\", null as \"EndDate\", br.\"Id\" as" +
-                                                                              " \"BranchesId\", \r\nfalse as \"TipoPago\", cv.\"Categoria\", br.\"Abr\" \"Regional\" " +
+                                                                              " \"BranchesId\", \r\n'0' as \"TipoPago\", cv.\"Categoria\", br.\"Abr\" \"Regional\" " +
                                                                               "\r\nfrom " + CustomSchema.Schema + ".\"Civil\" cv " +
                                                                               "\r\ninner join  " + ConfigurationManager.AppSettings["B1CompanyDB"] + ".OCRD ocrd on cv.\"SAPId\" = ocrd.\"CardCode\" " +
                                                                               "\r\ninner join " + CustomSchema.Schema + ".\"Branches\" br on cv.\"BranchesId\"=br.\"Id\"" +

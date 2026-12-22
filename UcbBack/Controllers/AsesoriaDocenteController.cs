@@ -411,7 +411,7 @@ namespace UcbBack.Controllers
         public IHttpActionResult DocentesList()
         {
             // Hacer un union con los docentes que no sean indepedientes, es decir que sean de civil nomas, por su jobTitle
-            var activeDocentes = _context.Database.SqlQuery<AsesoriaTeachers>("(select lc.\"CUNI\", fn.\"FullName\", lc.\"BranchesId\", true as \"TipoPago\", pe.\"Categoria\", b.\"Abr\" \"Regional\", ca.\"Precio\"" +
+            var activeDocentes = _context.Database.SqlQuery<AsesoriaTeachers>("(select lc.\"CUNI\", fn.\"FullName\", lc.\"BranchesId\", '1' as \"TipoPago\", pe.\"Categoria\", b.\"Abr\" \"Regional\", ca.\"Precio\"" +
             "\r\nfrom " + CustomSchema.Schema + ".\"LASTCONTRACTS\" lc " +
             "\r\ninner join " + CustomSchema.Schema + ".\"FullName\" fn on fn.\"CUNI\" = lc.\"CUNI\" " +
             "\r\ninner join " + CustomSchema.Schema + ".\"People\" pe on pe.\"CUNI\" = lc.\"CUNI\"" +
@@ -420,7 +420,7 @@ namespace UcbBack.Controllers
             "\r\ngroup by lc.\"CUNI\", fn.\"FullName\",lc.\"FullName\", lc.\"BranchesId\",pe.\"Categoria\",b.\"Abr\",ca.\"Precio\")" +
             // aquí juntamos a las personas de ADMNALRHH con los profesores independientes, es decir que estan como socios de negocio
             " UNION ALL " +
-            " (select cv.\"SAPId\" as \"CUNI\",ocrd.\"CardName\" \"FullName\", br.\"Id\" as \"BranchesId\",  false as \"TipoPago\", cv.\"Categoria\", br.\"Abr\" \"Regional\", 0 \"Precio\"" +
+            " (select cv.\"SAPId\" as \"CUNI\",ocrd.\"CardName\" \"FullName\", br.\"Id\" as \"BranchesId\",  '0' as \"TipoPago\", cv.\"Categoria\", br.\"Abr\" \"Regional\", 0 \"Precio\"" +
             "\r\nfrom " + CustomSchema.Schema + ".\"Civil\" cv " +
             "\r\ninner join  " + ConfigurationManager.AppSettings["B1CompanyDB"] + ".OCRD on cv.\"SAPId\" = ocrd.\"CardCode\" " +
             "\r\ninner join " + CustomSchema.Schema + ".\"Branches\" br on cv.\"BranchesId\" = br.\"Id\"" +
@@ -443,7 +443,7 @@ namespace UcbBack.Controllers
         public IHttpActionResult DocentesListAll()
         {
             //Hacer un union con los docentes que no sean indepedientes, es decir que sean de civil nomas, por su jobTitle
-            var activeDocentes = _context.Database.SqlQuery<AsesoriaTeachers>("(select lc.\"CUNI\", fn.\"FullName\",lc.\"StartDate\", lc.\"EndDate\", lc.\"BranchesId\", true as \"TipoPago\", pe.\"Categoria\", br.\"Abr\" \"Regional\"  " +
+            var activeDocentes = _context.Database.SqlQuery<AsesoriaTeachers>("(select lc.\"CUNI\", fn.\"FullName\",lc.\"StartDate\", lc.\"EndDate\", lc.\"BranchesId\", '1' as \"TipoPago\", pe.\"Categoria\", br.\"Abr\" \"Regional\"  " +
             "from " + CustomSchema.Schema + ".\"ContractDetail\" lc " +
             "inner join " + CustomSchema.Schema + ".\"FullName\" fn " +
             "on fn.\"CUNI\"=lc.\"CUNI\" " +
@@ -455,7 +455,7 @@ namespace UcbBack.Controllers
             "UNION ALL " +
             "(select cv.\"SAPId\" as \"CUNI\",ocrd.\"CardName\" \"FullName\"," +
             " null as \"StartDate\", null as \"EndDate\", br.\"Id\" as \"BranchesId\", " +
-            "false as \"TipoPago\", cv.\"Categoria\" , br.\"Abr\" \"Regional\"  " +
+            "'0' as \"TipoPago\", cv.\"Categoria\" , br.\"Abr\" \"Regional\"  " +
             "\r\nfrom " + CustomSchema.Schema + ".\"Civil\" cv " +
             "\r\ninner join  " + ConfigurationManager.AppSettings["B1CompanyDB"] + ".CRD8 \r\non cv.\"SAPId\" = crd8.\"CardCode\" " +
             "\r\ninner join  " + ConfigurationManager.AppSettings["B1CompanyDB"] + ".OCRD ocrd\r\non cv.\"SAPId\" = ocrd.\"CardCode\" " +
@@ -3032,7 +3032,7 @@ namespace UcbBack.Controllers
         {
             // Hacer un union con los docentes que no sean indepedientes, es decir que sean de civil nomas, por su jobTitle
             var activeDocentes = _context.Database.SqlQuery<AsesoriaTeachers>("SELECT * FROM (" +
-                                                                              "(select lc.\"CUNI\", fn.\"FullName\", lc.\"BranchesId\", true as \"TipoPago\", pe.\"Categoria\", b.\"Abr\" \"Regional\", ca.\"Precio\"" +
+                                                                              "(select lc.\"CUNI\", fn.\"FullName\", lc.\"BranchesId\", '1' as \"TipoPago\", pe.\"Categoria\", b.\"Abr\" \"Regional\", ca.\"Precio\"" +
             "\r\nfrom " + CustomSchema.Schema + ".\"ContractDetail\" lc " +
             "\r\ninner join " + CustomSchema.Schema + ".\"FullName\" fn on fn.\"CUNI\" = lc.\"CUNI\" " +
             "\r\ninner join " + CustomSchema.Schema + ".\"People\" pe on pe.\"CUNI\" = lc.\"CUNI\"" +
@@ -3042,7 +3042,7 @@ namespace UcbBack.Controllers
             "\r\ngroup by lc.\"CUNI\", fn.\"FullName\", lc.\"BranchesId\",pe.\"Categoria\",b.\"Abr\",ca.\"Precio\")" +
             // aquí juntamos a las personas de ADMNALRHH con los profesores independientes, es decir que estan como socios de negocio
             " UNION ALL " +
-            " (select cv.\"SAPId\" as \"CUNI\",ocrd.\"CardName\" \"FullName\", br.\"Id\" as \"BranchesId\",  false as \"TipoPago\", cv.\"Categoria\", br.\"Abr\" \"Regional\", 0 \"Precio\"" +
+            " (select cv.\"SAPId\" as \"CUNI\",ocrd.\"CardName\" \"FullName\", br.\"Id\" as \"BranchesId\",  '0' as \"TipoPago\", cv.\"Categoria\", br.\"Abr\" \"Regional\", 0 \"Precio\"" +
             "\r\nfrom " + CustomSchema.Schema + ".\"Civil\" cv " +
             "\r\ninner join  " + ConfigurationManager.AppSettings["B1CompanyDB"] + ".OCRD on cv.\"SAPId\" = ocrd.\"CardCode\" " +
             "\r\ninner join " + CustomSchema.Schema + ".\"Branches\" br on cv.\"BranchesId\" = br.\"Id\"" +
