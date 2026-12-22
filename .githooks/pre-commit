@@ -1,23 +1,39 @@
 #!/bin/sh
-# Never commit the environment-specific config files: unstage them if they slipped in.
-# To intentionally change the committed (PROD) version: config-mode.sh unlock, then
-#   ALLOW_CONFIG_COMMIT=1 git commit ...   and afterwards config-mode.sh lock
-[ "$ALLOW_CONFIG_COMMIT" = "1" ] && exit 0
+# 1. Never commit build outputs (always, no bypass): the compiled backend DLL/PDB
+#    and everything under obj/. A committed obj/Debug DLL makes Jenkins skip the
+#    compile and deploy stale code.
+# 2. Never commit the environment-specific config files: unstage them if they slipped in.
+#    To intentionally change the committed (PROD) version: config-mode.sh unlock, then
+#      ALLOW_CONFIG_COMMIT=1 git commit ...   and afterwards config-mode.sh lock
 
-FILES="UcbBack/Web.config UcbBack/App_Start/WebApiConfig.cs UcbBack/Controllers/OptionsController.cs UcbBack/bin/UcbBack.dll.config"
-staged=$(git diff --cached --name-only -- $FILES)
-[ -z "$staged" ] && exit 0
+unstage() {
+    if git rev-parse -q --verify HEAD >/dev/null; then
+        git reset -q HEAD -- "$@"
+    else
+        git rm -q --cached -- "$@"
+    fi
+}
 
-if git rev-parse -q --verify HEAD >/dev/null; then
-    git reset -q HEAD -- $staged
-else
-    git rm -q --cached -- $staged
+BUILD="UcbBack/bin/UcbBack.dll UcbBack/bin/UcbBack.pdb UcbBack/obj"
+build_staged=$(git diff --cached --name-only -- $BUILD)
+if [ -n "$build_staged" ]; then
+    echo "$build_staged" | while IFS= read -r f; do unstage "$f"; done
+    echo "[build] Left out of this commit (build output, never committed):"
+    echo "$build_staged" | sed 's/^/  - /'
 fi
-echo "[config] Left out of this commit (environment config, never committed):"
-echo "$staged" | sed 's/^/  - /'
+
+if [ "$ALLOW_CONFIG_COMMIT" != "1" ]; then
+    FILES="UcbBack/Web.config UcbBack/App_Start/WebApiConfig.cs UcbBack/Controllers/OptionsController.cs UcbBack/bin/UcbBack.dll.config"
+    staged=$(git diff --cached --name-only -- $FILES)
+    if [ -n "$staged" ]; then
+        unstage $staged
+        echo "[config] Left out of this commit (environment config, never committed):"
+        echo "$staged" | sed 's/^/  - /'
+    fi
+fi
 
 if git diff --cached --quiet; then
-    echo "[config] Nothing else to commit. Commit aborted."
+    echo "[hooks] Nothing else to commit. Commit aborted."
     exit 1
 fi
 exit 0
